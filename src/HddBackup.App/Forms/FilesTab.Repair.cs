@@ -135,7 +135,7 @@ namespace HddBackup.App.Forms
                         }
                         catch (EditException ex)
                         {
-                            return Failed(EditTexts.Error(ex.Code));
+                            return Failed(EditTexts.Error(ex.Code, ex.Detail));
                         }
                         catch (IOException ex)
                         {
@@ -156,7 +156,7 @@ namespace HddBackup.App.Forms
                             tab.RebuildTree(select); // the card may have changed in steps that leave files whole
                         }
 
-                        return Failed(result.Error != null ? EditTexts.Error(result.Error.Value) : result.Detail ?? string.Empty);
+                        return Failed(result.Error != null ? EditTexts.Error(result.Error.Value, result.Detail) : result.Detail ?? string.Empty);
                     }
 
                     _log.Add(plan, RepairState.Written, DateTime.Now);

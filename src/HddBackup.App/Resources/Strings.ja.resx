@@ -1586,6 +1586,30 @@ Linux (ext4) パーティションの使用量: {1}
   <data name="Edit_Err_Other" xml:space="preserve">
     <value>この項目は変更できません</value>
   </data>
+  <data name="Edit_Err_Internal" xml:space="preserve">
+    <value>この変更後のファイルシステム検査で問題が見つかりました: {0}</value>
+  </data>
+  <data name="Edit_Err_Protected" xml:space="preserve">
+    <value>保護されたシステム項目のため変更できません</value>
+  </data>
+  <data name="Edit_Err_NotEditable" xml:space="preserve">
+    <value>このファイルシステムは編集できません ({0})</value>
+  </data>
+  <data name="Edit_Err_NotDirectory" xml:space="preserve">
+    <value>ディレクトリではありません</value>
+  </data>
+  <data name="Edit_Err_NotRegularFile" xml:space="preserve">
+    <value>通常のファイルではありません</value>
+  </data>
+  <data name="Edit_Err_IsRoot" xml:space="preserve">
+    <value>ファイルシステムのルートは変更できません</value>
+  </data>
+  <data name="Edit_Err_TooLong" xml:space="preserve">
+    <value>値が長すぎます</value>
+  </data>
+  <data name="Edit_Err_BadValue" xml:space="preserve">
+    <value>値が無効です</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>新規</value>
   </data>

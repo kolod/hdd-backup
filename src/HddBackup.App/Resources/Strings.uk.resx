@@ -1586,6 +1586,30 @@
   <data name="Edit_Err_Other" xml:space="preserve">
     <value>цей елемент не можна змінити</value>
   </data>
+  <data name="Edit_Err_Internal" xml:space="preserve">
+    <value>перевірка файлової системи після цієї зміни знайшла проблему: {0}</value>
+  </data>
+  <data name="Edit_Err_Protected" xml:space="preserve">
+    <value>системний елемент, його не можна змінювати</value>
+  </data>
+  <data name="Edit_Err_NotEditable" xml:space="preserve">
+    <value>ця файлова система не підтримує редагування ({0})</value>
+  </data>
+  <data name="Edit_Err_NotDirectory" xml:space="preserve">
+    <value>це не каталог</value>
+  </data>
+  <data name="Edit_Err_NotRegularFile" xml:space="preserve">
+    <value>це не звичайний файл</value>
+  </data>
+  <data name="Edit_Err_IsRoot" xml:space="preserve">
+    <value>корінь файлової системи не можна змінити</value>
+  </data>
+  <data name="Edit_Err_TooLong" xml:space="preserve">
+    <value>значення задовге</value>
+  </data>
+  <data name="Edit_Err_BadValue" xml:space="preserve">
+    <value>значення недійсне</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>новий</value>
   </data>

@@ -336,7 +336,7 @@ namespace HddBackup.App.Forms
             }
             catch (EditException ex)
             {
-                MessageBox.Show(this, Strings.Format("Edit_ChangeRefused", EditTexts.Error(ex.Code)), Strings.Get("Edit_Button"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, Strings.Format("Edit_ChangeRefused", EditTexts.Error(ex.Code, ex.Detail)), Strings.Get("Edit_Button"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
             catch (IOException ex)
@@ -365,7 +365,7 @@ namespace HddBackup.App.Forms
 
             if (result.Status != SaveStatus.Saved)
             {
-                string why = result.Error != null ? EditTexts.Error(result.Error.Value) : result.Detail;
+                string why = result.Error != null ? EditTexts.Error(result.Error.Value, result.Detail) : result.Detail;
                 MessageBox.Show(
                     this,
                     result.Status == SaveStatus.Refused ? Strings.Format("Edit_ChangeRefused", why) : Strings.Format("Edit_CardFailed", why),
@@ -569,7 +569,7 @@ namespace HddBackup.App.Forms
                     error = true;
                     break;
                 default:
-                    text = Strings.Format("Edit_SaveFailed", result == null ? string.Empty : result.Error != null ? EditTexts.Error(result.Error.Value) : result.Detail);
+                    text = Strings.Format("Edit_SaveFailed", result == null ? string.Empty : result.Error != null ? EditTexts.Error(result.Error.Value, result.Detail) : result.Detail);
                     error = true;
                     break;
             }
@@ -599,6 +599,24 @@ namespace HddBackup.App.Forms
 
     internal static class EditTexts
     {
+        /// <summary>The reason a change was refused; <paramref name="detail"/> (the path or the check finding) is added where it helps.</summary>
+        public static string Error(EditError code, string detail)
+        {
+            bool has = !string.IsNullOrEmpty(detail);
+            switch (code)
+            {
+                case EditError.Internal: return Strings.Format("Edit_Err_Internal", has ? detail : "?");
+                case EditError.NotEditable: return Strings.Format("Edit_Err_NotEditable", has ? detail : "?");
+                case EditError.Protected: return Strings.Get("Edit_Err_Protected") + (has ? ": " + detail : string.Empty);
+                case EditError.NotDirectory: return Strings.Get("Edit_Err_NotDirectory") + (has ? ": " + detail : string.Empty);
+                case EditError.NotRegularFile: return Strings.Get("Edit_Err_NotRegularFile") + (has ? ": " + detail : string.Empty);
+                case EditError.IsRoot: return Strings.Get("Edit_Err_IsRoot");
+                case EditError.TooLong: return Strings.Get("Edit_Err_TooLong");
+                case EditError.BadValue: return Strings.Get("Edit_Err_BadValue");
+                default: return Error(code);
+            }
+        }
+
         public static string Error(EditError code)
         {
             switch (code)

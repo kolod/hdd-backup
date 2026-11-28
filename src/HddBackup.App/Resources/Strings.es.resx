@@ -1586,6 +1586,30 @@ Imagen más pequeña posible: {2}</value>
   <data name="Edit_Err_Other" xml:space="preserve">
     <value>este elemento no se puede cambiar</value>
   </data>
+  <data name="Edit_Err_Internal" xml:space="preserve">
+    <value>la comprobación del sistema de archivos tras este cambio encontró un problema: {0}</value>
+  </data>
+  <data name="Edit_Err_Protected" xml:space="preserve">
+    <value>un elemento protegido del sistema que no se puede cambiar</value>
+  </data>
+  <data name="Edit_Err_NotEditable" xml:space="preserve">
+    <value>este sistema de archivos no se puede editar ({0})</value>
+  </data>
+  <data name="Edit_Err_NotDirectory" xml:space="preserve">
+    <value>no es un directorio</value>
+  </data>
+  <data name="Edit_Err_NotRegularFile" xml:space="preserve">
+    <value>no es un archivo normal</value>
+  </data>
+  <data name="Edit_Err_IsRoot" xml:space="preserve">
+    <value>la raíz del sistema de archivos no se puede cambiar</value>
+  </data>
+  <data name="Edit_Err_TooLong" xml:space="preserve">
+    <value>el valor es demasiado largo</value>
+  </data>
+  <data name="Edit_Err_BadValue" xml:space="preserve">
+    <value>el valor no es válido</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>nuevo</value>
   </data>
