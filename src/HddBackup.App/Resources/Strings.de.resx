@@ -1586,6 +1586,30 @@ Kleinstmögliches Abbild: {2}</value>
   <data name="Edit_Err_Other" xml:space="preserve">
     <value>dieses Element kann nicht geändert werden</value>
   </data>
+  <data name="Edit_Err_Internal" xml:space="preserve">
+    <value>die Prüfung des Dateisystems nach dieser Änderung hat ein Problem gefunden: {0}</value>
+  </data>
+  <data name="Edit_Err_Protected" xml:space="preserve">
+    <value>ein geschütztes Systemelement, es kann nicht geändert werden</value>
+  </data>
+  <data name="Edit_Err_NotEditable" xml:space="preserve">
+    <value>dieses Dateisystem kann nicht bearbeitet werden ({0})</value>
+  </data>
+  <data name="Edit_Err_NotDirectory" xml:space="preserve">
+    <value>das ist kein Verzeichnis</value>
+  </data>
+  <data name="Edit_Err_NotRegularFile" xml:space="preserve">
+    <value>das ist keine normale Datei</value>
+  </data>
+  <data name="Edit_Err_IsRoot" xml:space="preserve">
+    <value>die Wurzel des Dateisystems kann nicht geändert werden</value>
+  </data>
+  <data name="Edit_Err_TooLong" xml:space="preserve">
+    <value>der Wert ist zu lang</value>
+  </data>
+  <data name="Edit_Err_BadValue" xml:space="preserve">
+    <value>der Wert ist ungültig</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>neu</value>
   </data>

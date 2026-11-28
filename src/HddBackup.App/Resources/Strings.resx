@@ -1586,6 +1586,30 @@ Smallest possible image: {2}</value>
   <data name="Edit_Err_Other" xml:space="preserve">
     <value>this item cannot be changed</value>
   </data>
+  <data name="Edit_Err_Internal" xml:space="preserve">
+    <value>the file system check after this change found a problem: {0}</value>
+  </data>
+  <data name="Edit_Err_Protected" xml:space="preserve">
+    <value>a protected system item that cannot be changed</value>
+  </data>
+  <data name="Edit_Err_NotEditable" xml:space="preserve">
+    <value>this file system cannot be edited ({0})</value>
+  </data>
+  <data name="Edit_Err_NotDirectory" xml:space="preserve">
+    <value>this is not a directory</value>
+  </data>
+  <data name="Edit_Err_NotRegularFile" xml:space="preserve">
+    <value>this is not a regular file</value>
+  </data>
+  <data name="Edit_Err_IsRoot" xml:space="preserve">
+    <value>the root of the file system cannot be changed</value>
+  </data>
+  <data name="Edit_Err_TooLong" xml:space="preserve">
+    <value>the value is too long</value>
+  </data>
+  <data name="Edit_Err_BadValue" xml:space="preserve">
+    <value>the value is not valid</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>new</value>
   </data>
