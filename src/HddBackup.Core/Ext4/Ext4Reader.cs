@@ -499,10 +499,32 @@ namespace HddBackup.Core.Ext4
             result.Add(new Ext4Extent(logical, physical, 1, false));
         }
 
+        /// <summary>True when walking the directory entries from the start of the block lands exactly on <paramref name="end"/>.</summary>
+        private bool EntriesEndAt(byte[] block, int end)
+        {
+            int offset = 0;
+            while (offset < end)
+            {
+                int recLen = BinaryHelpers.U16(block, offset + 4);
+                if (recLen == 0 || (recLen & 3) != 0 || recLen > BlockSize - offset)
+                {
+                    return false;
+                }
+
+                offset += recLen;
+            }
+
+            return offset == end;
+        }
+
         private void ParseDirectoryBlock(Ext4Inode dir, byte[] block, List<Ext4DirEntry> entries)
         {
             int limit = BlockSize;
-            bool hasTail = BinaryHelpers.U16(block, BlockSize - 8) == 12 && block[BlockSize - 5] == 0xDE && BinaryHelpers.U32(block, BlockSize - 12) == 0;
+            // The tail is there only when the chain of entries ends exactly where it starts (as the kernel and e2fsck decide).
+            // The root block of an indexed directory also has bytes that look like a tail in the unused field of its
+            // dx_tail, but its ".." entry runs to the end of the block and its checksum is a different one.
+            bool hasTail = BinaryHelpers.U16(block, BlockSize - 8) == 12 && block[BlockSize - 5] == 0xDE && BinaryHelpers.U32(block, BlockSize - 12) == 0
+                && EntriesEndAt(block, BlockSize - 12);
             if (hasTail)
             {
                 limit = BlockSize - 12;
