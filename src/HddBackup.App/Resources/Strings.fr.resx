@@ -1610,6 +1610,21 @@ Plus petite image possible : {2}</value>
   <data name="Edit_Err_BadValue" xml:space="preserve">
     <value>la valeur n'est pas valide</value>
   </data>
+  <data name="Edit_Card_Checking" xml:space="preserve">
+    <value>Vérification du système de fichiers avant l'écriture…</value>
+  </data>
+  <data name="Edit_Card_Writing" xml:space="preserve">
+    <value>Écriture sur la carte : {0} %</value>
+  </data>
+  <data name="Edit_Card_Refreshing" xml:space="preserve">
+    <value>Actualisation de la liste des fichiers…</value>
+  </data>
+  <data name="Edit_Checking" xml:space="preserve">
+    <value>Modification de la carte : vérification du système de fichiers…</value>
+  </data>
+  <data name="Edit_CardUnsound" xml:space="preserve">
+    <value>Modification impossible : le système de fichiers de la carte a déjà des erreurs ({0}). Réparez-le d'abord (par exemple avec e2fsck), puis réessayez.</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>nouveau</value>
   </data>

@@ -1610,6 +1610,21 @@ Imagen más pequeña posible: {2}</value>
   <data name="Edit_Err_BadValue" xml:space="preserve">
     <value>el valor no es válido</value>
   </data>
+  <data name="Edit_Card_Checking" xml:space="preserve">
+    <value>Comprobando el sistema de archivos antes de escribir…</value>
+  </data>
+  <data name="Edit_Card_Writing" xml:space="preserve">
+    <value>Escribiendo en la tarjeta: {0}%</value>
+  </data>
+  <data name="Edit_Card_Refreshing" xml:space="preserve">
+    <value>Actualizando la lista de archivos…</value>
+  </data>
+  <data name="Edit_Checking" xml:space="preserve">
+    <value>Editando la tarjeta: comprobando el sistema de archivos…</value>
+  </data>
+  <data name="Edit_CardUnsound" xml:space="preserve">
+    <value>No se puede editar: el sistema de archivos de la tarjeta ya tiene errores ({0}). Repárelo primero (por ejemplo con e2fsck) y vuelva a intentarlo.</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>nuevo</value>
   </data>

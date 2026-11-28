@@ -1610,6 +1610,21 @@ Linux (ext4) パーティションの使用量: {1}
   <data name="Edit_Err_BadValue" xml:space="preserve">
     <value>値が無効です</value>
   </data>
+  <data name="Edit_Card_Checking" xml:space="preserve">
+    <value>書き込み前にファイルシステムを検査しています…</value>
+  </data>
+  <data name="Edit_Card_Writing" xml:space="preserve">
+    <value>カードに書き込み中: {0}%</value>
+  </data>
+  <data name="Edit_Card_Refreshing" xml:space="preserve">
+    <value>ファイル一覧を更新しています…</value>
+  </data>
+  <data name="Edit_Checking" xml:space="preserve">
+    <value>カードの編集: ファイルシステムを検査しています…</value>
+  </data>
+  <data name="Edit_CardUnsound" xml:space="preserve">
+    <value>編集できません: カード上のファイルシステムには既にエラーがあります ({0})。先に修復してください (例: e2fsck)。</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>新規</value>
   </data>

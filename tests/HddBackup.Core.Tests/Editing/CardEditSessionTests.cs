@@ -128,6 +128,70 @@ namespace HddBackup.Core.Tests.Editing
         }
 
         [Fact]
+        public void CheckingASoundCardFindsNothingAndWritesNothing()
+        {
+            var card = MakeCard();
+            using (var session = CardEditSession.Open(card.Access, card.Info, card.Partition))
+            {
+                Assert.Empty(session.CheckFileSystem());
+            }
+
+            Assert.Equal(0, card.Disk.WriteCalls);
+            Assert.Equal(card.Original, card.Disk.Data);
+        }
+
+        [Fact]
+        public void CheckingACardWithABadDirectoryChecksumReportsItAndWritesNothing()
+        {
+            var card = MakeCard();
+            long checksumAt;
+            using (var fs = Fs(card))
+            using (var reader = new HddBackup.Core.Ext4.Ext4Reader(fs))
+            {
+                Assert.True(reader.Superblock.HasMetadataCsum);
+                var root = reader.ReadInode(HddBackup.Core.Ext4.Ext4CopyPlan.RootInode);
+                checksumAt = Prefix + (reader.MapFile(root).First().Physical * reader.BlockSize) + reader.BlockSize - 4;
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                card.Disk.Data[checksumAt + i] ^= 0x5A;
+            }
+
+            byte[] before = (byte[])card.Disk.Data.Clone();
+            using (var session = CardEditSession.Open(card.Access, card.Info, card.Partition))
+            {
+                var findings = session.CheckFileSystem();
+                Assert.Contains(findings, f => f.Contains("checksum"));
+            }
+
+            Assert.Equal(0, card.Disk.WriteCalls);
+            Assert.Equal(before, card.Disk.Data);
+        }
+
+        [Fact]
+        public void AWarmCacheNeverShowsAChangeItsOwnEarlierWritesReplaced()
+        {
+            var card = MakeCard();
+            string path = FirstFile(card);
+            using (var session = CardEditSession.Open(card.Access, card.Info, card.Partition))
+            {
+                Assert.Empty(session.CheckFileSystem()); // warms the cache with the old file system
+                Assert.Equal(SaveStatus.Saved, session.Apply(EditChange.NewDirectory("/warm"), null, CancellationToken.None).Status);
+                Assert.Equal(SaveStatus.Saved, session.Apply(EditChange.NewFile("/warm/a.txt", Text("one")), null, CancellationToken.None).Status);
+                Assert.Equal(SaveStatus.Saved, session.Apply(EditChange.Edit(path, Text("two\n"), null), null, CancellationToken.None).Status);
+                Assert.Empty(session.CheckFileSystem()); // sees what was written, not what was cached
+            }
+
+            using (var fs = Fs(card))
+            {
+                EditAssert.CheckerClean(fs, "card after changes on a warm cache");
+                Assert.Equal(Text("one"), EditAssert.Content(fs, "/warm/a.txt"));
+                Assert.Equal(Text("two\n"), EditAssert.Content(fs, path));
+            }
+        }
+
+        [Fact]
         public void ACardThatCannotBeEditedIsRefusedWithoutWriting()
         {
             var card = MakeCard();

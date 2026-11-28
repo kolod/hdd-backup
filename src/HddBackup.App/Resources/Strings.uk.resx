@@ -1610,6 +1610,21 @@
   <data name="Edit_Err_BadValue" xml:space="preserve">
     <value>значення недійсне</value>
   </data>
+  <data name="Edit_Card_Checking" xml:space="preserve">
+    <value>Перевірка файлової системи перед записом…</value>
+  </data>
+  <data name="Edit_Card_Writing" xml:space="preserve">
+    <value>Запис на картку: {0}%</value>
+  </data>
+  <data name="Edit_Card_Refreshing" xml:space="preserve">
+    <value>Оновлення списку файлів…</value>
+  </data>
+  <data name="Edit_Checking" xml:space="preserve">
+    <value>Редагування картки: перевірка файлової системи…</value>
+  </data>
+  <data name="Edit_CardUnsound" xml:space="preserve">
+    <value>Редагування неможливе: файлова система на картці вже має помилки ({0}). Спершу відремонтуйте її (наприклад, e2fsck), потім повторіть.</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>новий</value>
   </data>
