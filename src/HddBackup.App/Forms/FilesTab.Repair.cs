@@ -26,7 +26,7 @@ namespace HddBackup.App.Forms
         /// <summary>Tells an open wizard that edit mode, the waiting changes or the open file system changed.</summary>
         private void NotifyRepairChanged()
         {
-            string stamp = (Editing ? "1" : "0") + "|" + (_session != null ? _session.Changes.Count : -1) + "|" + (_card != null ? "c" : "-") + "|" + (_view != null ? "v" : "-");
+            string stamp = (CanEditNow ? "1" : Editing ? "w" : "0") + "|" + (_session != null ? _session.Changes.Count : -1) + "|" + (_card != null ? "c" : "-") + "|" + (_view != null ? "v" : "-");
             if (stamp == _repairStamp)
             {
                 return;
@@ -63,7 +63,7 @@ namespace HddBackup.App.Forms
 
             public RepairLog LogOfSession => _log;
 
-            public bool CanRepair => _tab._view != null && _tab.Editing && (_tab._session == null || !_tab._session.IsStale);
+            public bool CanRepair => _tab._view != null && _tab.CanEditNow && (_tab._session == null || !_tab._session.IsStale);
 
             public bool IsCard => _tab._card != null;
 

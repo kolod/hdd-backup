@@ -1610,6 +1610,21 @@ Smallest possible image: {2}</value>
   <data name="Edit_Err_BadValue" xml:space="preserve">
     <value>the value is not valid</value>
   </data>
+  <data name="Edit_Card_Checking" xml:space="preserve">
+    <value>Checking the file system before writing…</value>
+  </data>
+  <data name="Edit_Card_Writing" xml:space="preserve">
+    <value>Writing to the card: {0}%</value>
+  </data>
+  <data name="Edit_Card_Refreshing" xml:space="preserve">
+    <value>Refreshing the file list…</value>
+  </data>
+  <data name="Edit_Checking" xml:space="preserve">
+    <value>Editing the card: checking the file system…</value>
+  </data>
+  <data name="Edit_CardUnsound" xml:space="preserve">
+    <value>Editing is not possible: the file system on the card already has errors ({0}). Repair it first (for example with e2fsck) and try again.</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>new</value>
   </data>

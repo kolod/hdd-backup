@@ -34,6 +34,12 @@ namespace HddBackup.App.Forms
 
         private bool Editing => _session != null || _card != null;
 
+        /// <summary>True while the file system of the card is being checked in the background after editing was started.</summary>
+        private bool _cardChecking;
+
+        /// <summary>Editing is on and the card has been found sound, so changes may be made.</summary>
+        private bool CanEditNow => Editing && !_cardChecking;
+
         private void InitEdit()
         {
             _menu.Items.Add(_menuEditSeparator);
@@ -98,7 +104,7 @@ namespace HddBackup.App.Forms
             _discard.Text = Strings.Get(_card != null ? "Edit_Done" : "Edit_Discard");
             _tips.SetToolTip(_discard, Strings.Get(_card != null ? "Tooltip_Edit_Done" : "Tooltip_Edit_Discard"));
             var entry = _tree.SelectedNode?.Tag as FsEntry;
-            bool selected = Editing && entry != null;
+            bool selected = CanEditNow && entry != null;
             bool isRoot = entry != null && entry.Path == "/";
             _menuEditSeparator.Visible = Editing;
             _menuNewFile.Visible = _menuNewFolder.Visible = _menuRename.Visible = _menuDelete.Visible = Editing;
@@ -110,7 +116,7 @@ namespace HddBackup.App.Forms
             _apply.Enabled = _apply.Visible && _viewerEditedFrom != null && _viewer.Text != _viewerEditedFrom && !_repairBusy;
             if (Editing)
             {
-                SetStatus(() => _card != null ? Strings.Get("Edit_EditingCard") : Strings.Format("Edit_Editing", _session.Changes.Count), false);
+                SetStatus(() => _cardChecking ? Strings.Get("Edit_Checking") : _card != null ? Strings.Get("Edit_EditingCard") : Strings.Format("Edit_Editing", _session.Changes.Count), false);
             }
 
             NotifyRepairChanged();
@@ -123,7 +129,7 @@ namespace HddBackup.App.Forms
         {
             var entry = _shownEntry;
             var preview = _shownPreview;
-            bool can = Editing && entry != null && entry.Kind == FsEntryKind.File && entry.HasContent && preview != null
+            bool can = CanEditNow && entry != null && entry.Kind == FsEntryKind.File && entry.HasContent && preview != null
                 && preview.Mode == PreviewMode.Text && !preview.Truncated && _viewerError == null && !_viewHex.Checked;
             _viewer.ReadOnly = !can;
             _viewerEditedFrom = can ? _viewer.Text : null;
@@ -235,13 +241,54 @@ namespace HddBackup.App.Forms
             }
 
             _card = card;
+            _cardChecking = true; // nothing may be changed until the card is known to be sound
             RebuildTree(_tree.SelectedNode?.Tag is FsEntry current ? current.Path : "/");
+            CheckCardInBackground(card);
+        }
+
+        /// <summary>
+        /// Checks the whole file system of the card while the user looks at it. A card that is not sound is not edited
+        /// (the pre-write check would refuse every change anyway, later and less clearly). What the check reads stays in
+        /// the session's cache, so the changes that follow are checked quickly.
+        /// </summary>
+        private async void CheckCardInBackground(CardEditSession card)
+        {
+            UpdateEditUi();
+            string problem = null;
+            try
+            {
+                var findings = await Task.Run(() => card.CheckFileSystem());
+                if (findings.Count > 0)
+                {
+                    problem = findings[0];
+                }
+            }
+            catch (Exception ex)
+            {
+                problem = ex.Message;
+            }
+
+            if (IsDisposed || _card != card)
+            {
+                return; // editing was ended meanwhile
+            }
+
+            _cardChecking = false;
+            if (problem == null)
+            {
+                UpdateEditUi();
+                return;
+            }
+
+            EndEdit();
+            MessageBox.Show(this, Strings.Format("Edit_CardUnsound", problem), Strings.Get("Edit_Button"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         private void EndEdit()
         {
             var card = _card;
             _card = null;
+            _cardChecking = false;
             card?.Dispose();
             var session = _session;
             _session = null;
@@ -252,14 +299,14 @@ namespace HddBackup.App.Forms
         }
 
         /// <summary>Rebuilds the tree from the real tree plus the waiting changes and selects <paramref name="select"/> if it still exists.</summary>
-        private void RebuildTree(string select)
+        private void RebuildTree(string select, Ext4FileSystemView fresh = null)
         {
             _previewCts?.Cancel();
             if (_card != null)
             {
-                // The card changed under the open view; read the file system again.
+                // The card changed under the open view; read the file system again (or take the view read in the background).
                 var old = _view;
-                _view = _source.OpenFileSystem(((PartitionItem)_partition.SelectedItem).Partition);
+                _view = fresh ?? _source.OpenFileSystem(((PartitionItem)_partition.SelectedItem).Partition);
                 old.Dispose();
                 _pending = new PendingTree(_view, new EditChange[0]);
             }
@@ -351,9 +398,11 @@ namespace HddBackup.App.Forms
 
         /// <summary>
         /// Runs <paramref name="work"/> on a worker thread behind a small modal "please wait" window, so the program keeps
-        /// answering Windows while the card is read and written. Returns when the work is done (callers stay synchronous).
+        /// answering Windows while the card is read and written. The work gets a function that changes the text of the
+        /// window (safe to call from the worker), so the user sees what is going on. Returns when the work is done
+        /// (callers stay synchronous).
         /// </summary>
-        private T RunWithWait<T>(Func<T> work)
+        private T RunWithWait<T>(Func<Action<string>, T> work, string firstText)
         {
             T result = default(T);
             Exception error = null;
@@ -369,7 +418,7 @@ namespace HddBackup.App.Forms
                 wait.MaximizeBox = wait.MinimizeBox = wait.ShowInTaskbar = false;
                 wait.AutoScaleMode = AutoScaleMode.Dpi;
                 wait.ClientSize = new Size(360, 84);
-                var label = new Label { Text = Strings.Get("Repair_Busy"), AutoSize = true, UseMnemonic = false, Location = new Point(16, 14) };
+                var label = new Label { Text = firstText, AutoSize = false, UseMnemonic = false, Location = new Point(16, 14), Size = new Size(328, 24) };
                 var bar = new ProgressBar { Style = ProgressBarStyle.Marquee, Location = new Point(16, 44), Size = new Size(328, 18) };
                 wait.Controls.Add(label);
                 wait.Controls.Add(bar);
@@ -378,7 +427,13 @@ namespace HddBackup.App.Forms
                 {
                     try
                     {
-                        result = await Task.Run(work);
+                        result = await Task.Run(() => work(text =>
+                        {
+                            if (wait.IsHandleCreated && !wait.IsDisposed)
+                            {
+                                wait.BeginInvoke((Action)(() => label.Text = text));
+                            }
+                        }));
                     }
                     catch (Exception ex)
                     {
@@ -403,7 +458,26 @@ namespace HddBackup.App.Forms
         {
             // The check before a write reads the whole file system, which takes seconds on a card: never on the UI thread.
             var card = _card;
-            SaveResult result = RunWithWait(() => card.Apply(change, null, CancellationToken.None));
+            var source = _source;
+            var partition = ((PartitionItem)_partition.SelectedItem).Partition;
+            Ext4FileSystemView fresh = null;
+            SaveResult result = RunWithWait(
+                say =>
+                {
+                    var saved = card.Apply(
+                        change,
+                        (done, total) => say(Strings.Format("Edit_Card_Writing", (int)(done * 100 / Math.Max(1, total)))),
+                        CancellationToken.None);
+                    if (saved.Status != SaveStatus.Refused)
+                    {
+                        // read the card again here, not on the window thread after this one closes
+                        say(Strings.Get("Edit_Card_Refreshing"));
+                        fresh = source.OpenFileSystem(partition);
+                    }
+
+                    return saved;
+                },
+                Strings.Get("Edit_Card_Checking"));
 
             if (result.Status != SaveStatus.Saved)
             {
@@ -420,14 +494,14 @@ namespace HddBackup.App.Forms
                 }
             }
 
-            RebuildTree(select);
+            RebuildTree(select, fresh);
             return result.Status == SaveStatus.Saved;
         }
 
         private void ApplyText()
         {
             var entry = _shownEntry;
-            if (!Editing || entry == null || _viewerEditedFrom == null)
+            if (!CanEditNow || entry == null || _viewerEditedFrom == null)
             {
                 return;
             }
@@ -459,7 +533,7 @@ namespace HddBackup.App.Forms
         private void CreateEntry(bool directory)
         {
             var entry = _tree.SelectedNode?.Tag as FsEntry;
-            if (!Editing || entry == null)
+            if (!CanEditNow || entry == null)
             {
                 return;
             }
@@ -478,7 +552,7 @@ namespace HddBackup.App.Forms
         private void RenameSelected()
         {
             var entry = _tree.SelectedNode?.Tag as FsEntry;
-            if (!Editing || entry == null || entry.Path == "/")
+            if (!CanEditNow || entry == null || entry.Path == "/")
             {
                 return;
             }
@@ -496,7 +570,7 @@ namespace HddBackup.App.Forms
         private void DeleteSelected()
         {
             var entry = _tree.SelectedNode?.Tag as FsEntry;
-            if (!Editing || entry == null || entry.Path == "/")
+            if (!CanEditNow || entry == null || entry.Path == "/")
             {
                 return;
             }

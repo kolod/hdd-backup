@@ -1610,6 +1610,21 @@ Kleinstmögliches Abbild: {2}</value>
   <data name="Edit_Err_BadValue" xml:space="preserve">
     <value>der Wert ist ungültig</value>
   </data>
+  <data name="Edit_Card_Checking" xml:space="preserve">
+    <value>Dateisystem wird vor dem Schreiben geprüft…</value>
+  </data>
+  <data name="Edit_Card_Writing" xml:space="preserve">
+    <value>Schreiben auf die Karte: {0} %</value>
+  </data>
+  <data name="Edit_Card_Refreshing" xml:space="preserve">
+    <value>Dateiliste wird aktualisiert…</value>
+  </data>
+  <data name="Edit_Checking" xml:space="preserve">
+    <value>Karte bearbeiten: Dateisystem wird geprüft…</value>
+  </data>
+  <data name="Edit_CardUnsound" xml:space="preserve">
+    <value>Bearbeiten ist nicht möglich: Das Dateisystem auf der Karte hat bereits Fehler ({0}). Reparieren Sie es zuerst (zum Beispiel mit e2fsck) und versuchen Sie es erneut.</value>
+  </data>
   <data name="Edit_Pending_New" xml:space="preserve">
     <value>neu</value>
   </data>

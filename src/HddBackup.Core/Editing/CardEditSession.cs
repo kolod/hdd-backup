@@ -19,6 +19,10 @@ namespace HddBackup.Core.Editing
         private readonly long _offset;
         private readonly long _length;
 
+        // What was read from the card, kept for the whole session so the check done when editing starts speeds up every
+        // later change; the ranges a change writes are dropped from it (see Apply).
+        private readonly ReadCache _cache = new ReadCache();
+
         private CardEditSession(IDeviceAccess access, DeviceInfo device, long offset, long length)
         {
             _access = access;
@@ -64,6 +68,19 @@ namespace HddBackup.Core.Editing
         }
 
         /// <summary>
+        /// Checks the whole file system as it is now, without writing, and keeps what it read for the changes that follow.
+        /// Returns the problems found (empty when the file system is sound). Slow on a card: run it off the UI thread.
+        /// </summary>
+        public System.Collections.Generic.IReadOnlyList<string> CheckFileSystem()
+        {
+            using (var read = _access.OpenForRead(_device))
+            using (var part = new PartitionView(read, _offset, _length))
+            {
+                return Ext4Checker.Check(new CachedReadDevice(part, _cache));
+            }
+        }
+
+        /// <summary>
         /// Builds one change, checks the file system as it would be afterwards and writes it to the card. When the
         /// result is not <see cref="SaveStatus.Saved"/> the card was not changed, or (Interrupted) was changed only
         /// in steps that leave the file entirely old or entirely new.
@@ -81,13 +98,14 @@ namespace HddBackup.Core.Editing
         public SaveResult Apply(System.Collections.Generic.IReadOnlyList<EditChange> changes, Action<long, long> progress, System.Threading.CancellationToken ct)
         {
             bool writing = false;
+            WriteSet attempted = null;
             try
             {
                 using (var disk = _access.OpenForPartitionWrite(_device, _offset, _length))
                 {
                     // Nothing is written until ApplyTo, so building and checking can read through a cache: the check reads
                     // the whole file system in small pieces, which takes minutes on a card without one.
-                    var reads = new CachedReadDevice(disk);
+                    var reads = new CachedReadDevice(disk, _cache);
                     var editor = new Ext4Editor(reads);
                     foreach (var change in changes)
                     {
@@ -104,6 +122,7 @@ namespace HddBackup.Core.Editing
 
                     ct.ThrowIfCancellationRequested();
                     writing = true;
+                    attempted = set;
                     long total = Math.Max(1, set.TotalBytes);
                     set.ApplyTo(disk, done => progress?.Invoke(done, total), ct);
                     return new SaveResult { Status = SaveStatus.Saved, ChangesWritten = changes.Count };
@@ -124,6 +143,17 @@ namespace HddBackup.Core.Editing
             catch (IOException ex)
             {
                 return new SaveResult { Status = writing ? SaveStatus.Interrupted : SaveStatus.Failed, Detail = ex.Message };
+            }
+            finally
+            {
+                // whatever was written, even partly, is no longer what the cache holds
+                if (attempted != null)
+                {
+                    foreach (var w in attempted.Writes)
+                    {
+                        _cache.Invalidate(w.Offset, w.Data.Length);
+                    }
+                }
             }
         }
 
