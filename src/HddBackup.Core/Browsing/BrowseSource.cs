@@ -48,7 +48,7 @@ namespace HddBackup.Core.Browsing
                 throw new ImagingException(ErrorCode.InvalidRequest, "No image was chosen.");
             }
 
-            if (ImageDescriptor.IsGzipPath(path))
+            if (ImageDescriptor.IsCompressedPath(path))
             {
                 return new BrowseSource(null, Array.Empty<BrowsePartition>(), BrowseProblem.NeedsConversion, string.Empty);
             }

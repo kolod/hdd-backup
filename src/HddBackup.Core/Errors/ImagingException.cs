@@ -36,7 +36,16 @@ namespace HddBackup.Core.Errors
         Unexpected,
 
         /// <summary>The destination of an extraction is the image or a volume of the browsed device.</summary>
-        DestinationIsSource
+        DestinationIsSource,
+
+        /// <summary>A compressed image ends before its compressed data does.</summary>
+        TruncatedImage,
+
+        /// <summary>A file named like an xz image does not start with the xz signature.</summary>
+        NotXzImage,
+
+        /// <summary>A compressed image uses a setting that is not read (a filter, a very large dictionary, a check type).</summary>
+        UnsupportedCompression
     }
 
     /// <summary>

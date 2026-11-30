@@ -26,9 +26,9 @@ namespace HddBackup.Core.Shrinking
         public static ShrinkPlan Analyze(string imagePath, CancellationToken cancel)
         {
             var plan = new ShrinkPlan { SourcePath = imagePath };
-            using (var device = OpenForAnalysis(imagePath, out bool gzip))
+            using (var device = OpenForAnalysis(imagePath, out bool compressed))
             {
-                plan.SourceIsGzip = gzip;
+                plan.SourceIsCompressed = compressed;
                 var table = PartitionTableReader.Read(device);
                 plan.TableStyle = table.Style;
                 plan.Partitions = table.Partitions;
@@ -72,7 +72,7 @@ namespace HddBackup.Core.Shrinking
                 {
                     // Unclean shutdown: the counters cannot be trusted. Uncompressed images are read
                     // through the replayed journal now; compressed ones are measured by the operation.
-                    if (!gzip)
+                    if (!compressed)
                     {
                         AnalyzeRecovered(plan, device, root, cancel);
                     }
@@ -361,14 +361,11 @@ namespace HddBackup.Core.Shrinking
         }
 
         /// <summary>Random-access view for analysis: the file itself, or the needed parts of a gzip stream.</summary>
-        private static IBlockDevice OpenForAnalysis(string path, out bool gzip)
+        private static IBlockDevice OpenForAnalysis(string path, out bool compressed)
         {
-            using (var probe = File.OpenRead(path))
-            {
-                gzip = probe.Length >= 18 && probe.ReadByte() == 0x1F && probe.ReadByte() == 0x8B;
-            }
+            compressed = ImageDescriptor.DetectFormat(path) != ImageFormat.Raw; // gzip or xz, told by their signatures
 
-            if (!gzip)
+            if (!compressed)
             {
                 return FileBlockDevice.OpenRead(path);
             }

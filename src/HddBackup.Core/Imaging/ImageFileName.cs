@@ -4,14 +4,14 @@ using System.IO;
 
 namespace HddBackup.Core.Imaging
 {
-    /// <summary>Image file name extensions (.img / .img.gz).</summary>
+    /// <summary>Image file name extensions (.img / .img.gz). An .img.xz input is named by its stem like the others; it is never an output.</summary>
     public static class ImageFileName
     {
         public const string Gzip = ".img.gz";
         public const string Raw = ".img";
 
         /// <summary>
-        /// The path without any trailing <c>.img</c> / <c>.gz</c> extensions. Strips all of them, because
+        /// The path without any trailing <c>.img</c> / <c>.gz</c> / <c>.xz</c> extensions. Strips all of them, because
         /// the file dialog replaces only the last one when the filter changes (<c>x.img.gz</c> → <c>x.img.img</c>).
         /// </summary>
         public static string Stem(string path)
@@ -19,7 +19,7 @@ namespace HddBackup.Core.Imaging
             string stem = path;
             while (true)
             {
-                if (stem.EndsWith(".gz", StringComparison.OrdinalIgnoreCase) && stem.Length > 3)
+                if ((stem.EndsWith(".gz", StringComparison.OrdinalIgnoreCase) || stem.EndsWith(".xz", StringComparison.OrdinalIgnoreCase)) && stem.Length > 3)
                 {
                     stem = stem.Substring(0, stem.Length - 3);
                 }

@@ -328,7 +328,7 @@ namespace HddBackup.Core.Imaging
             {
                 var image = ImageDescriptor.Load(path);
                 RestoreGuard.Check(request, image, _access.GetPathInfo(path));
-                result.IsGzipImage = image.Format == ImageFormat.Gzip;
+                result.IsGzipImage = image.Format != ImageFormat.Raw;
                 ct.ThrowIfCancellationRequested();
 
                 reader = new ImageReader(path);
@@ -579,7 +579,7 @@ namespace HddBackup.Core.Imaging
             try
             {
                 var image = ImageDescriptor.Load(request.ImagePath);
-                result.IsGzipImage = image.Format == ImageFormat.Gzip;
+                result.IsGzipImage = image.Format != ImageFormat.Raw;
                 using (var reader = new ImageReader(request.ImagePath))
                 using (var content = new Sha256Accumulator())
                 {
@@ -653,7 +653,7 @@ namespace HddBackup.Core.Imaging
                 saved.Add(Path.GetFileName(ImageDescriptor.FileSidecarPath(path)));
             }
 
-            if (image.Format == ImageFormat.Gzip && image.ContentChecksum == null)
+            if (image.Format != ImageFormat.Raw && image.ContentChecksum == null)
             {
                 partials.Add(WritePartialChecksum(ImageDescriptor.ContentSidecarPath(path), result.ContentSha256, ImageDescriptor.ContentFileName(path)));
                 saved.Add(Path.GetFileName(ImageDescriptor.ContentSidecarPath(path)));
@@ -689,7 +689,7 @@ namespace HddBackup.Core.Imaging
             }
 
             bool gzip = ImageDescriptor.IsGzipPath(request.OutputPath);
-            if (gzip == (image.Format == ImageFormat.Gzip))
+            if (image.Format == (gzip ? ImageFormat.Gzip : ImageFormat.Raw))
             {
                 throw new ImagingException(ErrorCode.InvalidRequest, "The output has the same format as the source.");
             }
@@ -855,6 +855,7 @@ namespace HddBackup.Core.Imaging
                 throw new ImagingException(ErrorCode.InvalidRequest, "No output file selected.");
             }
 
+            DestinationChecks.RejectXzOutput(request.ShrinkOutputPath);
             string directory = Path.GetDirectoryName(Path.GetFullPath(request.ShrinkOutputPath));
             if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))
             {
@@ -877,7 +878,7 @@ namespace HddBackup.Core.Imaging
 
         private static IDictionary<OperationPhase, double> ShrinkShares(OperationRequest request)
         {
-            bool gzipSource = request.ImagePath != null && ImageDescriptor.IsGzipPath(request.ImagePath);
+            bool gzipSource = request.ImagePath != null && ImageDescriptor.IsCompressedPath(request.ImagePath);
             return new Dictionary<OperationPhase, double>
             {
                 { OperationPhase.Preparing, gzipSource ? 0.15 : 0.01 },
@@ -1016,7 +1017,7 @@ namespace HddBackup.Core.Imaging
                 VerificationResult.Compare(ChecksumKind.File, image.FileChecksum, result.FileSha256)
             };
 
-            if (image.Format == ImageFormat.Gzip)
+            if (image.Format != ImageFormat.Raw)
             {
                 var content = image.ContentChecksum;
                 if (content == null && !string.IsNullOrEmpty(image.PartitionMetadata?.Sha256))

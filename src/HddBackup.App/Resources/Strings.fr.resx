@@ -129,6 +129,9 @@
   <data name="ImageFormat_Gzip" xml:space="preserve">
     <value>compressée</value>
   </data>
+  <data name="ImageFormat_Xz" xml:space="preserve">
+    <value>compressée (xz)</value>
+  </data>
   <data name="Column_Device" xml:space="preserve">
     <value>Périphérique</value>
   </data>
@@ -418,7 +421,7 @@ Code source : {0}</value>
     <value>Image compressée (*.img.gz)|*.img.gz|Image non compressée (*.img)|*.img</value>
   </data>
   <data name="Dialog_ImageFilter_Open" xml:space="preserve">
-    <value>Images disque (*.img;*.img.gz;*.gz)|*.img;*.img.gz;*.gz|Tous les fichiers (*.*)|*.*</value>
+    <value>Images disque (*.img;*.img.gz;*.img.xz;*.gz;*.xz)|*.img;*.img.gz;*.img.xz;*.gz;*.xz|Tous les fichiers (*.*)|*.*</value>
   </data>
   <data name="Error_Unhandled" xml:space="preserve">
     <value>Une erreur inattendue s&apos;est produite :
@@ -447,6 +450,15 @@ Code source : {0}</value>
   </data>
   <data name="Error_CorruptImage" xml:space="preserve">
     <value>Le fichier image est endommagé ou tronqué.</value>
+  </data>
+  <data name="Error_TruncatedImage" xml:space="preserve">
+    <value>Le fichier image est incomplet : il se termine avant les données compressées. Téléchargez-le à nouveau.</value>
+  </data>
+  <data name="Error_NotXzImage" xml:space="preserve">
+    <value>Le fichier n'est pas un fichier xz valide.</value>
+  </data>
+  <data name="Error_UnsupportedCompression" xml:space="preserve">
+    <value>L'image compressée utilise un réglage que ce programme ne lit pas (un filtre non pris en charge, un très grand dictionnaire ou un type de contrôle inconnu).</value>
   </data>
   <data name="Error_WriteProtected" xml:space="preserve">
     <value>Le périphérique est protégé en écriture. Vérifiez le commutateur de verrouillage de la carte SD.</value>

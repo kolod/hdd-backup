@@ -9,6 +9,11 @@ SD/microSD cards.
 - Single-partition images, with a `.partition.json` metadata sidecar.
 - Raw `*.img` or gzip-compressed `*.img.gz` images; `.img.gz` is written to a device as a stream,
   with no temporary uncompressed file.
+- xz-compressed `*.img.xz` images (for example Raspberry Pi OS downloads) are accepted as an
+  **input only**: write them to a card as a stream, verify them, convert them to `.img` or
+  `.img.gz`, or shrink them. The program never creates `.img.xz`. The reader is part of the program
+  (no extra files); it checks every integrity value stored in the file, and a cut or damaged file is
+  refused with its own message, before anything is written when the end of the file shows the damage.
 - SHA-256 checksums are computed in the same pass and saved next to the image
   (`disk.img.sha256`; for gzip images also `disk.img.gz.sha256`).
 - Progress, current and average speed, elapsed and remaining time. Progress reaches 100% only
@@ -19,7 +24,7 @@ SD/microSD cards.
   size, then **Create image**. The Restore tab warns when an image is larger than the
   selected card and offers "Shrink and write". The original image is never changed.
 - The **Image** tab also works on image files without touching a device: convert `.img.gz` to
-  `.img` or back (size "Same as the image", choose the other format, **Create image**; the result
+  `.img` or back, or an `.img.xz` to `.img` or `.img.gz` (size "Same as the image", choose the other format, **Create image**; the result
   gets its checksum files and is verified before it is kept), verify an image against its
   checksum files, or **Calculate checksums** for an image that has none.
 - The **Files** tab opens an image or a USB/SD device, read-only, and shows the ext4 partitions
@@ -177,15 +182,15 @@ Images are refused, with the reason shown, when:
 
 The smallest result is the used data plus a journal and free space of 5% of the data or
 128 MiB, whichever is larger (less for very small images). The shrink needs free space in the output folder for the result
-and, for an `.img.gz` source, for a temporary uncompressed copy. The temporary copy is deleted
+and, for an `.img.gz` or `.img.xz` source, for a temporary uncompressed copy. The temporary copy is deleted
 afterwards.
 
 ### Browsing and extracting files
 
 The **Files** tab reads an uncompressed `.img` image (a whole-device image or a single-partition
 image) or a USB/SD device and lists its ext4 partitions. Nothing is ever written to the image or
-the device, and a device is neither locked nor dismounted. A compressed `.img.gz` image is not
-opened: convert it to `.img` on the **Image** tab first. Other file systems, such as the FAT
+the device, and a device is neither locked nor dismounted. A compressed `.img.gz` or `.img.xz` image
+is not opened: convert it to `.img` on the **Image** tab first. Other file systems, such as the FAT
 boot partition of a Raspberry Pi card, are listed but cannot be browsed.
 
 - The tree shows directories and files; symbolic links show their target. Selecting a file
@@ -273,7 +278,7 @@ On the **Files** tab the **Edit** button turns on edit mode for the opened ext4 
   or inode is switched last, so after an interruption a file is entirely old or entirely new; at
   worst some blocks are left unused, which `e2fsck` on Linux removes. File systems that need
   journal recovery, have errors, or use features that editing does not support are refused.
-- Compressed images (`.img.gz`) cannot be edited; convert them on the **Image** tab first.
+- Compressed images (`.img.gz`, `.img.xz`) cannot be edited; convert them on the **Image** tab first.
 
 Hardware validation steps: [docs/manual-hardware-checklist.md](docs/manual-hardware-checklist.md).
 Design documents: [specs/001-usb-sd-imaging/](specs/001-usb-sd-imaging/),

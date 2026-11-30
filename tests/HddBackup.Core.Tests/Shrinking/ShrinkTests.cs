@@ -33,7 +33,7 @@ namespace HddBackup.Core.Tests.Shrinking
             var plan = ShrinkPlanner.Analyze(path, CancellationToken.None);
 
             Assert.True(plan.IsShrinkable, string.Join("; ", plan.Blockers));
-            Assert.Equal(gzip, plan.SourceIsGzip);
+            Assert.Equal(gzip, plan.SourceIsCompressed);
             Assert.Equal(2, plan.Partitions.Count);
             Assert.StartsWith("FAT", plan.Partitions.OrderBy(p => p.Offset).First().FileSystem);
             // Required size: end of the root partition (plus backup GPT); the file may have spare room.

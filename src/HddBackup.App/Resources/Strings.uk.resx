@@ -129,6 +129,9 @@
   <data name="ImageFormat_Gzip" xml:space="preserve">
     <value>Стиснений</value>
   </data>
+  <data name="ImageFormat_Xz" xml:space="preserve">
+    <value>Стиснений (xz)</value>
+  </data>
   <data name="Column_Device" xml:space="preserve">
     <value>Пристрій</value>
   </data>
@@ -418,7 +421,7 @@
     <value>Стиснений образ (*.img.gz)|*.img.gz|Нестиснений образ (*.img)|*.img</value>
   </data>
   <data name="Dialog_ImageFilter_Open" xml:space="preserve">
-    <value>Образи дисків (*.img;*.img.gz;*.gz)|*.img;*.img.gz;*.gz|Усі файли (*.*)|*.*</value>
+    <value>Образи дисків (*.img;*.img.gz;*.img.xz;*.gz;*.xz)|*.img;*.img.gz;*.img.xz;*.gz;*.xz|Усі файли (*.*)|*.*</value>
   </data>
   <data name="Error_Unhandled" xml:space="preserve">
     <value>Сталася неочікувана помилка:
@@ -447,6 +450,15 @@
   </data>
   <data name="Error_CorruptImage" xml:space="preserve">
     <value>Файл образу пошкоджено або обрізано.</value>
+  </data>
+  <data name="Error_TruncatedImage" xml:space="preserve">
+    <value>Файл образу неповний: він закінчується раніше, ніж стиснуті дані. Завантажте його знову.</value>
+  </data>
+  <data name="Error_NotXzImage" xml:space="preserve">
+    <value>Файл не є дійсним файлом xz.</value>
+  </data>
+  <data name="Error_UnsupportedCompression" xml:space="preserve">
+    <value>Стиснений образ використовує параметр, який ця програма не читає (непідтримуваний фільтр, дуже великий словник або невідомий тип контрольної суми).</value>
   </data>
   <data name="Error_WriteProtected" xml:space="preserve">
     <value>Пристрій захищено від запису. Перевірте перемикач блокування на SD-карті.</value>

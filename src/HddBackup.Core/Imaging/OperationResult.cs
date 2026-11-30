@@ -27,7 +27,7 @@ namespace HddBackup.Core.Imaging
         /// </summary>
         public bool ImageIncomplete { get; set; }
 
-        /// <summary>True when the image is gzip-compressed (two checksum files apply).</summary>
+        /// <summary>True when the image is compressed, gzip or (as an input only) xz: two checksum files apply.</summary>
         public bool IsGzipImage { get; set; }
 
         /// <summary>SHA-256 of the uncompressed content (equals the device or partition).</summary>

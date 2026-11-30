@@ -77,6 +77,15 @@ namespace HddBackup.Core.Imaging
             return warnings;
         }
 
+        /// <summary>xz is an input only (constitution Principle II): an output named like an xz image would be a raw file with a misleading name.</summary>
+        public static void RejectXzOutput(string path)
+        {
+            if (!string.IsNullOrEmpty(path) && ImageDescriptor.IsXzPath(path))
+            {
+                throw new ImagingException(ErrorCode.InvalidRequest, "xz images cannot be created; choose .img or .img.gz.");
+            }
+        }
+
         /// <summary>
         /// Checks that an image file of <paramref name="size"/> uncompressed bytes (null when unknown)
         /// can be written to <paramref name="path"/>: the folder exists, a FAT file system can hold it
@@ -84,6 +93,7 @@ namespace HddBackup.Core.Imaging
         /// </summary>
         public static IReadOnlyList<ValidationWarning> CheckOutputFile(string path, long? size, PathInfo destination)
         {
+            RejectXzOutput(path);
             var warnings = new List<ValidationWarning>();
             string directory = Path.GetDirectoryName(Path.GetFullPath(path));
             if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))

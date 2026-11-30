@@ -129,6 +129,9 @@
   <data name="ImageFormat_Gzip" xml:space="preserve">
     <value>Compressed</value>
   </data>
+  <data name="ImageFormat_Xz" xml:space="preserve">
+    <value>Compressed (xz)</value>
+  </data>
   <data name="Column_Device" xml:space="preserve">
     <value>Device</value>
   </data>
@@ -418,7 +421,7 @@ Source code: {0}</value>
     <value>Compressed image (*.img.gz)|*.img.gz|Uncompressed image (*.img)|*.img</value>
   </data>
   <data name="Dialog_ImageFilter_Open" xml:space="preserve">
-    <value>Disk images (*.img;*.img.gz;*.gz)|*.img;*.img.gz;*.gz|All files (*.*)|*.*</value>
+    <value>Disk images (*.img;*.img.gz;*.img.xz;*.gz;*.xz)|*.img;*.img.gz;*.img.xz;*.gz;*.xz|All files (*.*)|*.*</value>
   </data>
   <data name="Error_Unhandled" xml:space="preserve">
     <value>An unexpected error occurred:
@@ -447,6 +450,15 @@ Source code: {0}</value>
   </data>
   <data name="Error_CorruptImage" xml:space="preserve">
     <value>The image file is damaged or truncated.</value>
+  </data>
+  <data name="Error_TruncatedImage" xml:space="preserve">
+    <value>The image file is incomplete: it ends before the compressed data does. Download it again.</value>
+  </data>
+  <data name="Error_NotXzImage" xml:space="preserve">
+    <value>The file is not a valid xz file.</value>
+  </data>
+  <data name="Error_UnsupportedCompression" xml:space="preserve">
+    <value>The compressed image uses a setting this program does not read (an unsupported filter, a very large dictionary or an unknown check type).</value>
   </data>
   <data name="Error_WriteProtected" xml:space="preserve">
     <value>The device is write-protected. Check the lock switch on the SD card.</value>
