@@ -22,7 +22,7 @@ namespace HddBackup.App.Forms
                 return Strings.Get("Restore_NoImage");
             }
 
-            string format = Strings.Get(image.Format == ImageFormat.Gzip ? "ImageFormat_Gzip" : "ImageFormat_Raw");
+            string format = Strings.Get(image.Format == ImageFormat.Gzip ? "ImageFormat_Gzip" : image.Format == ImageFormat.Xz ? "ImageFormat_Xz" : "ImageFormat_Raw");
             string size = image.DataSize.HasValue ? Formatters.Bytes(image.DataSize.Value) : Strings.Get("Restore_SizeUnknown");
             string kind = image.Kind == ImageKind.Partition
                 ? Strings.Format("ImageKind_Partition", image.PartitionMetadata.PartitionNumber, image.PartitionMetadata.FileSystem)

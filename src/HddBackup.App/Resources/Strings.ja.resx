@@ -129,6 +129,9 @@
   <data name="ImageFormat_Gzip" xml:space="preserve">
     <value>圧縮</value>
   </data>
+  <data name="ImageFormat_Xz" xml:space="preserve">
+    <value>圧縮 (xz)</value>
+  </data>
   <data name="Column_Device" xml:space="preserve">
     <value>デバイス</value>
   </data>
@@ -418,7 +421,7 @@ Windows 7 SP1 から Windows 11 で動作します。イメージは標準の .i
     <value>圧縮イメージ (*.img.gz)|*.img.gz|非圧縮イメージ (*.img)|*.img</value>
   </data>
   <data name="Dialog_ImageFilter_Open" xml:space="preserve">
-    <value>ディスク イメージ (*.img;*.img.gz;*.gz)|*.img;*.img.gz;*.gz|すべてのファイル (*.*)|*.*</value>
+    <value>ディスク イメージ (*.img;*.img.gz;*.img.xz;*.gz;*.xz)|*.img;*.img.gz;*.img.xz;*.gz;*.xz|すべてのファイル (*.*)|*.*</value>
   </data>
   <data name="Error_Unhandled" xml:space="preserve">
     <value>予期しないエラーが発生しました:
@@ -447,6 +450,15 @@ Windows 7 SP1 から Windows 11 で動作します。イメージは標準の .i
   </data>
   <data name="Error_CorruptImage" xml:space="preserve">
     <value>イメージ ファイルが破損しているか、途中で切れています。</value>
+  </data>
+  <data name="Error_TruncatedImage" xml:space="preserve">
+    <value>イメージファイルが不完全です。圧縮データの途中で終わっています。もう一度ダウンロードしてください。</value>
+  </data>
+  <data name="Error_NotXzImage" xml:space="preserve">
+    <value>このファイルは有効な xz ファイルではありません。</value>
+  </data>
+  <data name="Error_UnsupportedCompression" xml:space="preserve">
+    <value>圧縮イメージが、このプログラムで読めない設定(未対応のフィルター、非常に大きな辞書、不明なチェックの種類)を使っています。</value>
   </data>
   <data name="Error_WriteProtected" xml:space="preserve">
     <value>デバイスは書き込み禁止です。SD カードのロック スイッチを確認してください。</value>

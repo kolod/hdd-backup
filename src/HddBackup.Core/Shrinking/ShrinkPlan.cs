@@ -87,7 +87,7 @@ namespace HddBackup.Core.Shrinking
     {
         public string SourcePath { get; set; }
 
-        public bool SourceIsGzip { get; set; }
+        public bool SourceIsCompressed { get; set; }
 
         public TableStyle TableStyle { get; set; }
 
@@ -134,7 +134,7 @@ namespace HddBackup.Core.Shrinking
         public string Describe()
         {
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine("Shrink analysis: " + SourcePath + (SourceIsGzip ? " (gzip)" : string.Empty));
+            sb.AppendLine("Shrink analysis: " + SourcePath + (SourceIsCompressed ? " (compressed)" : string.Empty));
             sb.AppendLine("  Table: " + TableStyle);
             foreach (var p in Partitions)
             {

@@ -8,7 +8,7 @@ namespace HddBackup.Core.Imaging
 {
     /// <summary>
     /// What can be learned from the start and the end of an image file without reading it all:
-    /// the partition table and, for gzip, an estimate of the uncompressed size.
+    /// the partition table and, for gzip, an estimate of the uncompressed size (an xz file states its size exactly).
     /// </summary>
     public static class ImageHead
     {
@@ -81,13 +81,8 @@ namespace HddBackup.Core.Imaging
 
         private static PartitionTable ReadTable(string imagePath)
         {
-            bool gzip;
-            using (var probe = File.OpenRead(imagePath))
-            {
-                gzip = probe.Length >= 18 && probe.ReadByte() == 0x1F && probe.ReadByte() == 0x8B;
-            }
-
-            if (!gzip)
+            bool compressed = ImageDescriptor.DetectFormat(imagePath) != ImageFormat.Raw;
+            if (!compressed)
             {
                 using (var device = FileBlockDevice.OpenRead(imagePath))
                 {

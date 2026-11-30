@@ -225,7 +225,7 @@ namespace HddBackup.App.Forms
             if (_request?.Kind == OperationKind.ShrinkImage)
             {
                 // Uncompressed sources start with reading the file system through its journal.
-                if (_request.RepairFileSystem && phase == OperationPhase.Preparing && !ImageDescriptor.IsGzipPath(_request.ImagePath))
+                if (_request.RepairFileSystem && phase == OperationPhase.Preparing && !ImageDescriptor.IsCompressedPath(_request.ImagePath))
                 {
                     return Strings.Get("Phase_Repair_Journal");
                 }

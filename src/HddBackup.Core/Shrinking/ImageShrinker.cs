@@ -86,7 +86,7 @@ namespace HddBackup.Core.Shrinking
 
             bool gzipOutput = ImageDescriptor.IsGzipPath(request.OutputPath);
             string rawOutput = gzipOutput ? request.OutputPath + ".raw" + PartialSuffix : request.OutputPath + PartialSuffix;
-            string workCopy = analysis.SourceIsGzip ? request.OutputPath + ".work" + PartialSuffix : null;
+            string workCopy = analysis.SourceIsCompressed ? request.OutputPath + ".work" + PartialSuffix : null;
             var partials = new List<string> { rawOutput };
             if (workCopy != null)
             {

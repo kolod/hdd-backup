@@ -174,7 +174,7 @@ namespace HddBackup.Core.Editing
         /// </summary>
         public static ImageEditSession Open(string imagePath, int partitionNumber)
         {
-            if (ImageDescriptor.IsGzipPath(imagePath))
+            if (ImageDescriptor.IsCompressedPath(imagePath))
             {
                 throw new EditRefusedException(EditRefused.Compressed);
             }

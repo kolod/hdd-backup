@@ -129,6 +129,9 @@
   <data name="ImageFormat_Gzip" xml:space="preserve">
     <value>comprimida</value>
   </data>
+  <data name="ImageFormat_Xz" xml:space="preserve">
+    <value>comprimida (xz)</value>
+  </data>
   <data name="Column_Device" xml:space="preserve">
     <value>Dispositivo</value>
   </data>
@@ -418,7 +421,7 @@ Código fuente: {0}</value>
     <value>Imagen comprimida (*.img.gz)|*.img.gz|Imagen sin comprimir (*.img)|*.img</value>
   </data>
   <data name="Dialog_ImageFilter_Open" xml:space="preserve">
-    <value>Imágenes de disco (*.img;*.img.gz;*.gz)|*.img;*.img.gz;*.gz|Todos los archivos (*.*)|*.*</value>
+    <value>Imágenes de disco (*.img;*.img.gz;*.img.xz;*.gz;*.xz)|*.img;*.img.gz;*.img.xz;*.gz;*.xz|Todos los archivos (*.*)|*.*</value>
   </data>
   <data name="Error_Unhandled" xml:space="preserve">
     <value>Se produjo un error inesperado:
@@ -447,6 +450,15 @@ Código fuente: {0}</value>
   </data>
   <data name="Error_CorruptImage" xml:space="preserve">
     <value>El archivo de imagen está dañado o truncado.</value>
+  </data>
+  <data name="Error_TruncatedImage" xml:space="preserve">
+    <value>El archivo de imagen está incompleto: termina antes que los datos comprimidos. Descárguelo de nuevo.</value>
+  </data>
+  <data name="Error_NotXzImage" xml:space="preserve">
+    <value>El archivo no es un archivo xz válido.</value>
+  </data>
+  <data name="Error_UnsupportedCompression" xml:space="preserve">
+    <value>La imagen comprimida usa un ajuste que este programa no lee (un filtro no admitido, un diccionario muy grande o un tipo de comprobación desconocido).</value>
   </data>
   <data name="Error_WriteProtected" xml:space="preserve">
     <value>El dispositivo está protegido contra escritura. Compruebe el interruptor de bloqueo de la tarjeta SD.</value>

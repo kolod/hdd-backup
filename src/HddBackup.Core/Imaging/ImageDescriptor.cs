@@ -9,7 +9,10 @@ namespace HddBackup.Core.Imaging
     public enum ImageFormat
     {
         Raw,
-        Gzip
+        Gzip,
+
+        /// <summary>xz-compressed; an input only, never created.</summary>
+        Xz
     }
 
     public enum ImageKind
@@ -22,6 +25,7 @@ namespace HddBackup.Core.Imaging
     public sealed class ImageDescriptor
     {
         private const string GzipExtension = ".gz";
+        private const string XzExtension = ".xz";
 
         public string Path { get; private set; }
 
@@ -57,6 +61,49 @@ namespace HddBackup.Core.Imaging
             return path.EndsWith(GzipExtension, StringComparison.OrdinalIgnoreCase);
         }
 
+        public static bool IsXzPath(string path)
+        {
+            return path.EndsWith(XzExtension, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>A gzip or xz image by its name; used where an image is an input (outputs are only raw or gzip).</summary>
+        public static bool IsCompressedPath(string path)
+        {
+            return IsGzipPath(path) || IsXzPath(path);
+        }
+
+        /// <summary>The format the content of the file has: gzip and xz are told by their signatures, anything else is raw.</summary>
+        internal static ImageFormat DetectFormat(string path)
+        {
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                var head = new byte[6];
+                int got = 0;
+                while (got < head.Length)
+                {
+                    int n = stream.Read(head, got, head.Length - got);
+                    if (n <= 0)
+                    {
+                        break;
+                    }
+
+                    got += n;
+                }
+
+                if (got >= 2 && stream.Length >= 18 && head[0] == 0x1F && head[1] == 0x8B)
+                {
+                    return ImageFormat.Gzip;
+                }
+
+                if (got == 6 && head[0] == 0xFD && head[1] == 0x37 && head[2] == 0x7A && head[3] == 0x58 && head[4] == 0x5A && head[5] == 0x00)
+                {
+                    return ImageFormat.Xz;
+                }
+
+                return ImageFormat.Raw;
+            }
+        }
+
         /// <summary>Sidecar holding the checksum of the image file itself.</summary>
         public static string FileSidecarPath(string imagePath)
         {
@@ -83,11 +130,17 @@ namespace HddBackup.Core.Imaging
             }
 
             var warnings = new List<ValidationWarning>();
+            var format = DetectFormat(path);
+            if (IsXzPath(path) && format != ImageFormat.Xz)
+            {
+                throw new ImagingException(ErrorCode.NotXzImage, "The file is named like an xz image but does not have the xz signature: " + path);
+            }
+
             var descriptor = new ImageDescriptor
             {
                 Path = path,
                 FileSize = new FileInfo(path).Length,
-                Format = HasGzipMagic(path) ? ImageFormat.Gzip : ImageFormat.Raw
+                Format = format
             };
 
             var metadataPath = PartitionMetadataFile.PathFor(path);
@@ -97,14 +150,26 @@ namespace HddBackup.Core.Imaging
                 descriptor.PartitionMetadata = PartitionMetadataFile.Read(metadataPath);
             }
 
-            descriptor.DataSize = descriptor.Format == ImageFormat.Raw
-                ? descriptor.FileSize
-                : descriptor.PartitionMetadata?.Length;
-            descriptor.ProgressSize = descriptor.DataSize ?? EstimateGzipSize(path);
+            if (descriptor.Format == ImageFormat.Raw)
+            {
+                descriptor.DataSize = descriptor.FileSize;
+            }
+            else if (descriptor.Format == ImageFormat.Xz)
+            {
+                // an xz file stores its exact decompressed size in its index; a file whose index cannot be read is cut or damaged,
+                // and is refused here, before anything could be written from it
+                descriptor.DataSize = ReadXzSize(path);
+            }
+            else
+            {
+                descriptor.DataSize = descriptor.PartitionMetadata?.Length;
+            }
+
+            descriptor.ProgressSize = descriptor.DataSize ?? (descriptor.Format == ImageFormat.Gzip ? EstimateGzipSize(path) : null);
 
             string fileName = System.IO.Path.GetFileName(path);
             descriptor.FileChecksum = TryReadChecksum(FileSidecarPath(path), ChecksumKind.File, fileName, warnings);
-            if (descriptor.Format == ImageFormat.Gzip)
+            if (descriptor.Format != ImageFormat.Raw)
             {
                 descriptor.ContentChecksum = TryReadChecksum(
                     ContentSidecarPath(path), ChecksumKind.Content, ContentFileName(path), warnings);
@@ -126,7 +191,7 @@ namespace HddBackup.Core.Imaging
         private static string ContentName(string imagePath, string directory)
         {
             string name = System.IO.Path.GetFileName(imagePath);
-            string content = IsGzipPath(name) ? name.Substring(0, name.Length - GzipExtension.Length) : name + ".content";
+            string content = IsCompressedPath(name) ? name.Substring(0, name.Length - GzipExtension.Length) : name + ".content";
             return directory.Length == 0 ? content : System.IO.Path.Combine(directory, content);
         }
 
@@ -142,11 +207,30 @@ namespace HddBackup.Core.Imaging
             }
         }
 
-        private static bool HasGzipMagic(string path)
+        private static long ReadXzSize(string path)
         {
-            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            try
             {
-                return stream.Length >= 18 && stream.ReadByte() == 0x1F && stream.ReadByte() == 0x8B;
+                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    long? size = Compression.XzIndex.ReadUncompressedSize(stream);
+                    if (size.HasValue)
+                    {
+                        return size.Value;
+                    }
+
+                    // no footer at the end: the download was cut; a footer that does not check out: damaged
+                    if (!Compression.XzIndex.EndsWithFooter(stream))
+                    {
+                        throw new ImagingException(ErrorCode.TruncatedImage, "The xz file has no stream footer at its end: " + path);
+                    }
+
+                    throw new ImagingException(ErrorCode.CorruptImage, "The index at the end of the xz file cannot be read: " + path);
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                throw new ImagingException(ErrorCode.ReadError, ex.Message, null, ex);
             }
         }
 

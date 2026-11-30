@@ -1,6 +1,25 @@
 <!--
 Sync Impact Report
 ==================
+Version change: 1.5.0 → 1.6.0 (2026-11-30)
+Bump rationale: MINOR — one input format added to Principle II and to the scope of Principle VII
+(feature 012); no output format and no write path changes.
+Modified principles:
+- II. Faithful Imaging — the supported output formats stay exactly raw `*.img` and gzip `*.img.gz`.
+  `*.img.xz` (xz, LZMA2) is added as an **input-only** format: it can be restored, verified,
+  converted and shrunk like a gzip image, is decompressed as a stream (no uncompressed temporary
+  file), and is never created. Every integrity value stored in the xz file is verified, and a damaged
+  or truncated file stops the operation with its position instead of ending as a short image.
+- VII. Simplicity — "other compression formats" stays out of scope, except reading xz as above. The
+  Files tab still does not open a compressed image (xz or gzip): the user converts it first.
+Modified sections:
+- Technology & Platform Constraints — Compression: gzip by the BCL's `GZipStream`; xz is read by an
+  own managed decoder (the BCL has none); no third-party package, no native library (Principle III
+  is unchanged and is the reason it is written in-house).
+Templates requiring updates: none (plan Constitution Check is derived at plan time).
+Deferred TODOs: none.
+
+Previous report (1.5.0):
 Version change: 1.4.0 → 1.5.0 (2026-11-08)
 Bump rationale: MINOR — scope of Principle VII materially expanded and Principle I extended with
 the safeguards of the first write that is not a restore (feature 010).
@@ -156,8 +175,13 @@ The tool writes raw sectors to physical devices; a single mistake destroys user 
 - Supported output formats are exactly: uncompressed raw `*.img` and gzip-compressed `*.img.gz`
   (RFC 1952, readable by standard `gzip`/`7-Zip`). Images MUST be interoperable with common
   tools (e.g., `dd`, Win32 Disk Imager, Rufus, balenaEtcher).
-- **Restore** MUST support writing both `*.img` and `*.img.gz` to a new device, and `*.img.gz`
-  MUST be decompressed as a stream directly to the device — no temporary uncompressed file.
+- xz-compressed `*.img.xz` is an **input-only** format: it MAY be restored, verified, converted to
+  raw or gzip and shrunk, and MUST NEVER be created or offered as an output. Every integrity value
+  stored in an xz file MUST be verified while it is read, and a damaged or truncated xz file MUST
+  stop the operation with an error that gives the position, never end as a successful short image.
+- **Restore** MUST support writing `*.img`, `*.img.gz` and `*.img.xz` to a new device, and the
+  compressed formats MUST be decompressed as a stream directly to the device — no temporary
+  uncompressed file.
 - All I/O MUST be sector-aligned and use the device's reported logical sector size.
 - Backup and restore MUST offer integrity verification (hash computed during the operation and,
   for restore, an optional read-back compare against the source image).
@@ -214,7 +238,9 @@ The tool writes raw sectors to physical devices; a single mistake destroys user 
   hashing, size checks) MUST live in a UI-independent layer behind an abstraction of a "block
   device" so it can be unit-tested against in-memory and file-backed fake devices.
 - Round-trip tests (backup → restore → byte compare) MUST exist for both `*.img` and
-  `*.img.gz`, for full-device and per-partition modes, and for MBR and GPT layouts.
+  `*.img.gz`, for full-device and per-partition modes, and for MBR and GPT layouts. Reading
+  `*.img.xz` MUST be tested against files made by the reference `xz` tool (single and many
+  blocks, every integrity type) and against damaged, truncated and unsupported files.
 - Every safety rule in Principle I MUST have at least one automated test.
 - Before a release, a manual hardware checklist MUST be executed on real USB and SD media on
   at least Windows 7 SP1 and Windows 11.
@@ -244,7 +270,9 @@ The tool writes raw sectors to physical devices; a single mistake destroys user 
   report and advise but never change a setting, never display, copy or save secrets (password
   hashes, private keys, authorized key text) and make no network access. Features outside that scope (automatic or scheduled file-level backup that
   writes into images or devices, cloud upload, scheduling, other compression formats, growing or shrinking other file
-  systems, general file system repair) require a constitution amendment.
+  systems, general file system repair) require a constitution amendment. The one exception is
+  reading `*.img.xz` as an input (Principle II); the Files tab still does not open compressed
+  images.
 - Prefer the simplest design that satisfies the principles above (YAGNI); abstractions MUST be
   justified by a concrete current need.
 
@@ -257,8 +285,9 @@ The tool writes raw sectors to physical devices; a single mistake destroys user 
   Windows 7 SP1 / 8.1). Newer .NET (Core/5+) MUST NOT be used as it does not support Windows 7
   without a large self-contained runtime that violates Principle III.
 - **UI**: Windows Forms (built into .NET Framework, Windows 7 compatible, small footprint).
-- **Compression**: `System.IO.Compression.GZipStream` from the BCL; external libraries only if
-  justified per Principle III.
+- **Compression**: `System.IO.Compression.GZipStream` from the BCL for gzip. xz (LZMA2) is read by
+  an own managed decoder, because the BCL has none; it is decode-only, with no third-party package
+  and no native library. External libraries only if justified per Principle III.
 - **Device access**: P/Invoke to Win32 (`kernel32`, `setupapi`) — no kernel drivers.
 - **Localization**: `.resx` resources compiled into the main assembly (no satellite folders in
   the shipped artifact).
@@ -294,4 +323,4 @@ The tool writes raw sectors to physical devices; a single mistake destroys user 
 - Compliance is reviewed at every plan's Constitution Check and in every code review; any
   justified deviation MUST be recorded in the plan's Complexity Tracking table.
 
-**Version**: 1.5.0 | **Ratified**: 2026-10-15 | **Last Amended**: 2026-11-08
+**Version**: 1.6.0 | **Ratified**: 2026-10-15 | **Last Amended**: 2026-11-30

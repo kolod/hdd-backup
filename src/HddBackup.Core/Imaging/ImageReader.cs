@@ -1,13 +1,14 @@
 using System;
 using System.IO;
 using System.IO.Compression;
+using HddBackup.Core.Compression;
 using HddBackup.Core.Errors;
 using HddBackup.Core.Partitioning;
 
 namespace HddBackup.Core.Imaging
 {
     /// <summary>
-    /// Streams the uncompressed content of a raw or gzip image while hashing the file bytes.
+    /// Streams the uncompressed content of a raw, gzip or xz image while hashing the file bytes.
     /// <para>
     /// .NET Framework's GZipStream stops after the first gzip member and silently returns short
     /// data for truncated files. This reader therefore locates each member's trailer itself
@@ -24,6 +25,7 @@ namespace HddBackup.Core.Imaging
         private readonly FileStream _file;
         private readonly HashingStream _hashing;
         private GZipStream _gzip;
+        private XzDecoderStream _xz;
         private long _memberStart;
         private long _memberSize;
         private bool _endOfData;
@@ -31,16 +33,27 @@ namespace HddBackup.Core.Imaging
         public ImageReader(string path)
         {
             _file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, FileBufferSize, FileOptions.SequentialScan);
-            IsGzip = _file.Length >= MinimumMemberSize && _file.ReadByte() == 0x1F && _file.ReadByte() == 0x8B;
+            var format = ImageDescriptor.DetectFormat(path);
+            IsGzip = format == ImageFormat.Gzip;
+            IsXz = format == ImageFormat.Xz;
             _file.Position = 0;
             _hashing = new HashingStream(_file, leaveOpen: true);
             if (IsGzip)
             {
                 StartMember(0);
             }
+            else if (IsXz)
+            {
+                _xz = new XzDecoderStream(_hashing);
+            }
         }
 
         public bool IsGzip { get; }
+
+        public bool IsXz { get; }
+
+        /// <summary>Gzip or xz: the file is not the image itself.</summary>
+        public bool IsCompressed => IsGzip || IsXz;
 
         public long FileLength => _file.Length;
 
@@ -67,10 +80,12 @@ namespace HddBackup.Core.Imaging
             int total = 0;
             while (total < count && !_endOfData)
             {
-                int n = IsGzip ? ReadGzip(buffer, offset + total, count - total) : _hashing.Read(buffer, offset + total, count - total);
+                int n = IsXz ? _xz.Read(buffer, offset + total, count - total)
+                    : IsGzip ? ReadGzip(buffer, offset + total, count - total)
+                    : _hashing.Read(buffer, offset + total, count - total);
                 if (n == 0)
                 {
-                    if (!IsGzip || !TryStartNextMember())
+                    if (IsXz || !IsGzip || !TryStartNextMember())
                     {
                         _endOfData = true;
                         DrainForHash();
@@ -89,6 +104,7 @@ namespace HddBackup.Core.Imaging
 
         public void Dispose()
         {
+            _xz?.Dispose();
             _gzip?.Dispose();
             _hashing.Dispose();
             _file.Dispose();

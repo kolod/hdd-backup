@@ -303,7 +303,7 @@ namespace HddBackup.App.Forms
             {
                 _shownPath = _selected.Path;
                 _outputEdited = false;
-                _format.SelectedIndex = _selected.Descriptor.Format == ImageFormat.Gzip ? 1 : 0;
+                _format.SelectedIndex = _selected.Descriptor.Format == ImageFormat.Raw ? 0 : 1; // the other format; an xz image becomes uncompressed (xz is never an output)
                 _repair.Checked = true;
             }
 
@@ -497,7 +497,7 @@ namespace HddBackup.App.Forms
             else if (_same.Checked)
             {
                 // FR-008: same size and same format would only copy the source.
-                bool sameFormat = loaded && IsGzip == (_selected.Descriptor.Format == ImageFormat.Gzip);
+                bool sameFormat = loaded && (_selected.Descriptor.Format == ImageFormat.Gzip ? IsGzip : _selected.Descriptor.Format == ImageFormat.Raw && !IsGzip); // an xz source is never the same format as an output
                 ok = loaded && !sameFormat && !samePath && output.Length > 0;
                 if (loaded && (sameFormat || samePath))
                 {
